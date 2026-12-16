@@ -30,6 +30,9 @@ Notebook: [`Project_1/Project_1_Building_a_Search_Engine_from_Scratch.ipynb`](Pr
   - **C4 & C5:** Official TREC evaluation runs (`R1`–`R4`), paired significance tests (`ir_measures`, `scipy.stats.ttest_rel`), and toy regression tests.
 - **Extensions:**
   - **E1 — Index Compression:** $d$-gaps + Variable-Byte encoding, space–time trade-off on `dev (small)`, and optional human-readable text export.
+  -  **E2 —S kipping and Dynamic Pruning:** $\lfloor\sqrt{\text{df}}\rfloor$ skip pointers (`nextGEQ`) for `AND` +
+      safe BM25 MaxScore for `OR`, with latency and docs-scored analysis on `dev (small)` across $k \in \{10, 100,
+      1000\}$ and query lengths.
   - **E7 — Parameter Tuning:** 5×5 BM25 $(k_1, b)$ grid search on TREC DL 2019 (`nDCG@10`), heatmap plot, and held-out evaluation.
 
 ## Project 2 — Building a Dense Retrieval System
