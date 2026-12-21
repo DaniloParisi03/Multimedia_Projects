@@ -96,3 +96,27 @@
   - Style: `AGENTS.md` — Sec. 4 (simple, student-style, explainable notebook)
 - **Verification & Re-run Status**: Verified locally via PowerShell `ConvertFrom-Json` (`73` cells, `73` unique IDs, UTF-8 without BOM, LF line endings), `0` non-ASCII chars, `0` badge templates, `0` redundant `Covers` labels across Sections 1–6, and SHA-256 verification confirming all 33 code cells (source + outputs) and `# 7. Report` are byte-for-byte unchanged. Zero Google Colab re-run required.
 - **Suggested Git Commit Message**: `docs(notebook): simplify section markdown to plain ASCII student style`
+
+## [2026-12-21] SPEC_004 — Fix `flush_spimi_block()` Typo, Replace `how_to_run.md` Reference, and Add `k=100` to E2 Query-Length Table
+
+- **Spec**: [`specs/SPEC_004_fix_md_typos_and_e2_qlen_k100.md`](../specs/SPEC_004_fix_md_typos_and_e2_qlen_k100.md)
+- **Modified Files / Cells**: `Project_1_Building_a_Search_Engine_from_Scratch.ipynb` — Cell 23 (`markdown`, `a_ZUDydZdwvC`), Cell 48 (`markdown`, `US9voZL6dwvJ`), Cell 68 (`markdown`, `md65EvalE200`), and Cell 69 (`code`, `q1rCbxUjHCFT`, `df_e2_qlen` loop and display)
+- **Objective Summary**: Replaced phantom function name `flush_spimi_block()` in Cell 23 with the actual Cell 24 definitions (`LexiconEntry`, `write_block_to_disk()`, `BlockIterator`); removed the external `how_to_run.md` reference in Cell 48 and replaced it with a brief self-contained **How to run** explanation covering both cached `Runtime -> Run all` and clean `ru_maxrss` first-build runs; updated Cell 68 markdown to `($k = 10, 100, 1000$)`; and updated Cell 69 to iterate `for k_val in config.E2_K_VALUES:` (instead of `(10, 1000)`), update the print header, and wrap `display(df_e2_qlen)` in `pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", 200)` so all 36 rows render without truncation.
+- **Theory & Requirements Alignment**:
+  - Requirements: `Project 1 Requirements.md` — Sec. 5.1 C2 (accurate SPIMI component documentation), Sec. 5.2 E2 (`k ∈ {10, 100, 1000}` and query-length breakdown), Sec. 6 (single `Config` source of truth, self-contained runnable notebook), Sec. 7.3 (clean `ru_maxrss` restart protocol), Sec. 8 (single submitted notebook, no external `how_to_run.md`)
+  - Lecture Notes: `01-Lecture Notes on Information Retrieval.pdf` — Ch. 3 §3.3 (SPIMI block flushing & merging), Ch. 5 §5.1 & §5.3 (skip pointers, `nextGEQ`, MaxScore pruning vs. top-`k` and query length)
+  - Labs: `Labs/30 - Indexing.ipynb`, `Labs/50 - Query Processing.ipynb`
+- **Verification & Re-run Status**: Verified locally via PowerShell `ConvertFrom-Json` (`73` cells, `73` unique IDs, `0` occurrences of `flush_spimi_block` and `how_to_run.md` across all notebook source cells, `config.E2_K_VALUES = (10, 100, 1000)` confirmed in Cell 10, and exact edited lines inspected in Cells 23, 48, 68, and 69). Google Colab Python AST execution was not available locally (`python.exe` blocked in sandbox). **Google Colab re-run required**: re-run Cell 69 (or a full clean `Runtime -> Restart session` + `Runtime -> Run all`) to refresh the saved `df_e2_qlen` output with `k = 10, 100, 1000` (adds zero extra query-timing work because `e2_records_by_key` already stores `k = 100`).
+- **Suggested Git Commit Message**: `fix(docs,e2): fix Cell 23 function name, inline run instructions, and add k=100 to E2 query-length table`
+
+## [2026-12-21] SPEC_005 — Simplify Section 5 Restart Guide (Restart and Run All)
+
+- **Spec**: [`specs/SPEC_005_clarify_sec5_restart_instructions.md`](../specs/SPEC_005_clarify_sec5_restart_instructions.md)
+- **Modified Files / Cells**: `Project_1_Building_a_Search_Engine_from_Scratch.ipynb` — Cell 48 (`markdown`, `US9voZL6dwvJ`, `# 5. Indexing Runs`)
+- **Objective Summary**: Noted in Cell 48 that `collection.tsv` must already be on `/content` via Sec. 2.1 before rebuilding from scratch, and simplified step 3 to instruct restarting the session and clicking `Runtime -> Run all` after completing both clean `ru_maxrss` indexing runs (Primary in 5.1 and R4 in 5.2), ensuring Sec. 2.2 query sets and all Sec. 3–6 cells execute cleanly in order while preserving the clean `ru_maxrss` saved in `stats.pkl`.
+- **Theory & Requirements Alignment**:
+  - Requirements: `Project 1 Requirements.md` — Sec. 4.2 (`ir_datasets` loading in Sec. 2.2), Sec. 6 (reproducible Colab execution), Sec. 7.3 (clean `ru_maxrss` via runtime restart)
+  - Lecture Notes: N/A (documentation-only execution guide update)
+  - Labs: N/A (documentation-only execution guide update)
+- **Verification & Re-run Status**: Verified locally via PowerShell `ConvertFrom-Json` (`73` cells, `73` unique IDs, Cell 48 matches verbatim). No Google Colab re-run required for this markdown-only edit (Cell 69 from `SPEC_004` still awaits Colab execution).
+- **Suggested Git Commit Message**: `docs(sec5): simplify post-indexing restart instructions to Restart and Run all`
