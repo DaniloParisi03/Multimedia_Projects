@@ -85,3 +85,14 @@
   - Labs: `Labs/01`, `Labs/20`, `Labs/30`, `Labs/40`, `Labs/50`, `Labs/80` (PyTerrier labs 60/70 not used)
 - **Verification & Re-run Status**: Verified locally via PowerShell `ConvertFrom-Json` (`73` cells, `73` unique IDs, UTF-8 without BOM, LF line endings) and SHA-256 verification confirming all 33 code cells (source + outputs) and `# 7. Report` are byte-for-byte unchanged. Zero Google Colab re-run required (markdown-only edit).
 - **Suggested Git Commit Message**: `docs(notebook): replace requirement quotes with structured summaries and number subsections`
+
+## [2026-12-21] SPEC_003 — Plain ASCII, Student-Style Markdown Cells (Sections 1–6)
+
+- **Spec**: [`specs/SPEC_003_plain_student_style_markdown.md`](../specs/SPEC_003_plain_student_style_markdown.md)
+- **Modified Files / Cells**: `Project_1_Building_a_Search_Engine_from_Scratch.ipynb` — all 39 markdown cells in Sections 1–6 (`0..70`). Zero code cells, saved outputs, or `# 7. Report` (Cell 72) modified.
+- **Objective Summary**: Removed all 51 non-ASCII typographic characters (`—`, `–`, `§`, `→`, `↔`, `×`) from Sections 1–6 markdown cells, replaced the repetitive `- **Requirements**: ... | **Theory / Lab**: ...` badge template with plain student-style bullets, and omitted redundant requirement tags whenever the tag (`C1`–`C5`, `E1`, `E2`, `E7`, `Sec. 7.3`, `Sec. 7.4`) is already present in the heading.
+- **Theory & Requirements Alignment**:
+  - Requirements: `Project 1 Requirements.md` — Sec. 6 (clean English documentation and 7-section structure)
+  - Style: `AGENTS.md` — Sec. 4 (simple, student-style, explainable notebook)
+- **Verification & Re-run Status**: Verified locally via PowerShell `ConvertFrom-Json` (`73` cells, `73` unique IDs, UTF-8 without BOM, LF line endings), `0` non-ASCII chars, `0` badge templates, `0` redundant `Covers` labels across Sections 1–6, and SHA-256 verification confirming all 33 code cells (source + outputs) and `# 7. Report` are byte-for-byte unchanged. Zero Google Colab re-run required.
+- **Suggested Git Commit Message**: `docs(notebook): simplify section markdown to plain ASCII student style`
