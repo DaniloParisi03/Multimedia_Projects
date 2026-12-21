@@ -61,3 +61,15 @@
   - Verified locally via PowerShell `ConvertFrom-Json` (`71` cells, `71` unique cell IDs, UTF-8 without BOM, LF line endings, `0` markdown headings with leading spaces).
   - Google Colab re-run required: **Yes** — Section 5 saved outputs were cleared across the split cells, and Primary/R4 must be run in separate restarted sessions if recording fresh uninflated `ru_maxrss` values.
 - **Suggested Git Commit Message**: `refactor(notebook): split Section 5 indexing runs and standardize section headings`
+
+## [2026-12-21] SPEC_001 — E2 Edge-Case Tests & `df_index_summary` Display Fix
+
+- **Spec**: [`specs/SPEC_001_e2_edge_tests_and_summary_display.md`](../specs/SPEC_001_e2_edge_tests_and_summary_display.md)
+- **Modified Files / Cells**: `Project_1_Building_a_Search_Engine_from_Scratch.ipynb` — Cell 46 (`test_e2_skipping_and_maxscore`) and Cell 57 (`display(df_index_summary)`)
+- **Objective Summary**: Added two E2 edge-case regression checks in Cell 46 (`E2_MIN_SKIP_LEN` boundary `df=63` vs `df=64`, and 3-term `daat_and_skip` leapfrogging where all three lists have `df >= 64`) and wrapped `display(df_index_summary)` in `pd.option_context("display.max_columns", None, "display.width", 200)` in Cell 57 so all 21 columns (including `PeakRSS (MB)`) render without `...` truncation.
+- **Theory & Requirements Alignment**:
+  - Requirements: `Project 1 Requirements.md` — Section 5.1 C5 (regression testing), Section 5.2 E2 (skip pointers & `nextGEQ`), Section 7.3 (reporting peak memory and component sizes clearly)
+  - Lecture Notes: `01-Lecture Notes on Information Retrieval.pdf` — Ch. 5 §5.1 Def. 5.2 & Thm. 5.1 ($s = \lfloor\sqrt{n}\rfloor$, `nextGEQ` leapfrogging)
+  - Labs: `Labs/50 - Query Processing.ipynb` (DAAT conjunctive intersection with skip pointers)
+- **Verification & Re-run Status**: Verified locally via PowerShell `ConvertFrom-Json` (`72` cells, `72` unique IDs, UTF-8 without BOM, LF line endings) and inspected updated lines of Cells 46 and 57. Re-run **only Cell 46 and Cell 57** in Google Colab to refresh their saved outputs (no indexing, R1–R4, E1, E2, or E7 evaluation cells are affected).
+- **Suggested Git Commit Message**: `test(e2): add skip boundary and 3-term leapfrog tests and un-truncate summary table`
