@@ -1,0 +1,44 @@
+# Change Report
+
+## Fix DAAT Return Tuple, Clean Stale Docs, Document E1 Flag & Memory Restart Protocol
+
+- **Modified Cells**:
+  - Cell 30 (`code`, Section 3 — C3): `daat_and()`, `daat_or()`
+  - Cell 31 (`markdown`, Section 3 — C3): `search()` API description
+  - Cell 46 (`markdown`, Section 5 — Indexing Runs): Section 7.3 peak memory restart protocol
+  - Cell 48 (`markdown`, Section 6 — Evaluation and Experiments): section heading and comparison bullet 4
+  - Cell 54 (`code`, Section 6 — E7): removed leftover Italian comment and 3 commented-out `run_significance_test` calls
+- **Objective Summary**:
+  - Restored `docs_scored` counting and 4-tuple returns `(h_scores, h_docids, h_size, docs_scored)` on every return path of `daat_and()` and `daat_or()` in Cell 30 to match the 4-tuple unpacking in `search()` (Cell 32), resolving the top-to-bottom runtime `ValueError` at Cell 45.
+  - Replaced stale references in Cell 31 (`HAS_NUMBA`, `config.USE_NUMBA`, `PostingListIterator`, `TopQueue`) with an accurate description of the single-threaded `@njit` DAAT kernels, heap helpers, and `_brute_force_search()` C5 check.
+  - Expanded the Section 7.3 note in Cell 46 with step-by-step instructions on when and how to restart the Colab runtime before measuring Primary and R4 peak resident memory (`ru_maxrss`).
+  - Updated Cell 48 header and bullet 4 to include **E2** alongside **E1** and **E7**.
+  - Removed the leftover Italian scratch comment and three dead commented-out `run_significance_test` lines in Cell 54.
+- **Theory & Requirements Alignment**:
+  - Requirements: `Project 1 Requirements.md` — Section 5.1 C3 (DAAT `AND`/`OR` & `search()` API), Section 5.2 E1 (`E1_INDEX_FORMAT` flag behavior), Section 5.2 E2 (`docs_scored` telemetry), Section 6 (clean top-to-bottom execution & English documentation), Section 7.3 (restarting the Colab runtime before indexing so earlier cells do not inflate `ru_maxrss`).
+  - Lecture Notes: `01-Lecture Notes on Information Retrieval.pdf` — Ch. 4 (§4.2–§4.3, pp. 41–43; §4.9, p. 47), Ch. 5 (§5.2 Def. 5.5 & Alg. 5.4, pp. 54–56; §5.3, pp. 56–60), Ch. 9 (§9.6, pp. 109–111).
+  - Labs: `Labs/40 - Index Compression.ipynb` (Cells 28–45), `Labs/50 - Query Processing.ipynb` (Cells 14–33).
+- **Verification & Re-run Status**:
+  - Verified locally: valid `.ipynb` JSON (`56` cells preserved); Cell 30 `daat_and()` and `daat_or()` return 4-tuples on all return paths matching `search()`; Cells 31, 46, 48, and 54 match the approved spec; zero stale matches for `HAS_NUMBA`, `USE_NUMBA`, `PostingListIterator`, `TopQueue`, or `Qua dice` in Cells 0–54 (Cell 55, the report section, was intentionally not modified and still references `PostingListIterator` and `TopQueue`).
+  - Google Colab re-run required: **Yes** — run the notebook top-to-bottom on a fresh Colab runtime to verify Cell 45 (C5/E1/E2 tests) passes and Cell 53 (`Base Mean Docs`) remains non-zero and consistent. Rebuild Primary and R4 indexes in separate restarted runtimes if updating Section 7.3 `ru_maxrss` values.
+
+### E1 Flag Behavior (`config.E1_INDEX_FORMAT`)
+
+- **`"binary"` (default)**: Builds or loads only the Variable-Byte + d-gap compressed binary index (`postings_compressed.bin` and compressed `lexicon.pkl`).
+- **`"text"`**: Keeps the compressed binary index available so E1 benchmarks still run cleanly, and **additionally** exports a human-readable text dump (`postings_readable.txt`, line format `term \t df \t cf \t docid:tf ...`) via `export_index_to_text()`.
+  - When `config.DEBUG_FLAG = True`: exports the full development-subset index.
+  - When `config.DEBUG_FLAG = False`: exports only the first `config.E1_TEXT_PREVIEW_TERMS` (`100`) terms to avoid writing a multi-gigabyte text file for the full collection.
+
+### Colab Runtime-Restart Protocol for Uninflated `ru_maxrss`
+
+- **When to restart**: Whenever building an index from scratch to record its Section 7.3 peak resident memory (`ru_maxrss`). Restart **before building the Primary Index** and restart **again before building the R4 (`NoStem+NoStop`) Index**, so earlier query datasets, exploratory cells, C5 tests, and the other index do not remain resident in RAM (in the previous single-session build, R4 reported `ru_maxrss = 3234.71 MB` vs. `1512.45 MB` for Primary).
+- **How to measure the Primary Index (`ru_maxrss`)**:
+  1. Ensure `/content/collection.tsv` is already on local disk (from Section 2). Delete any cached Primary index on Drive if you want a fresh rebuild.
+  2. Click **`Runtime -> Restart session`** (do **not** disconnect/delete the runtime, so `/content/collection.tsv` stays on disk).
+  3. Run **only** Section 1 (imports, Drive mount, `Config`) and the **definition** cells of Section 3 (skip Section 2 query loading, exploratory Cells 18 & 20, and Section 4 C5 tests).
+  4. Run Cell 47 to build the Primary Index and record its uninflated `ru_maxrss`.
+- **How to measure the R4 (`NoStem+NoStop`) Index (`ru_maxrss`)**:
+  1. Once the Primary Index is saved on Drive, click **`Runtime -> Restart session`** again.
+  2. Run **only** Section 1 (imports, Drive mount, `Config`) and the **definition** cells of Section 3 (skip Section 2 query loading, exploratory Cells 18 & 20, and Section 4 C5 tests).
+  3. Build R4 without loading the Primary Index into RAM first (e.g., temporarily set `USE_STEMMING = False` and `USE_STOPWORDS = False` in `Config` so the single Primary slot builds R4 directly, record the printed `ru_maxrss`, then restore `Config` flags).
+- Once all indexes are persisted on Drive, normal notebook runs skip rebuilding and can execute straight through from top to bottom.
