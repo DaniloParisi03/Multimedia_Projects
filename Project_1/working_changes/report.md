@@ -36,9 +36,28 @@
   1. Ensure `/content/collection.tsv` is already on local disk (from Section 2). Delete any cached Primary index on Drive if you want a fresh rebuild.
   2. Click **`Runtime -> Restart session`** (do **not** disconnect/delete the runtime, so `/content/collection.tsv` stays on disk).
   3. Run **only** Section 1 (imports, Drive mount, `Config`) and the **definition** cells of Section 3 (skip Section 2 query loading, exploratory Cells 18 & 20, and Section 4 C5 tests).
-  4. Run Cell 47 to build the Primary Index and record its uninflated `ru_maxrss`.
+  4. Run **5.0** (indexing helper) and **5.1** (Primary Index — Stem+Stop) to build the Primary Index and record its uninflated `ru_maxrss`.
 - **How to measure the R4 (`NoStem+NoStop`) Index (`ru_maxrss`)**:
   1. Once the Primary Index is saved on Drive, click **`Runtime -> Restart session`** again.
   2. Run **only** Section 1 (imports, Drive mount, `Config`) and the **definition** cells of Section 3 (skip Section 2 query loading, exploratory Cells 18 & 20, and Section 4 C5 tests).
-  3. Build R4 without loading the Primary Index into RAM first (e.g., temporarily set `USE_STEMMING = False` and `USE_STOPWORDS = False` in `Config` so the single Primary slot builds R4 directly, record the printed `ru_maxrss`, then restore `Config` flags).
-- Once all indexes are persisted on Drive, normal notebook runs skip rebuilding and can execute straight through from top to bottom.
+  3. Run **5.0** (indexing helper) and **5.2** (R4 Index — NoStem+NoStop) directly — skip **5.1** so the Primary Index is never loaded into RAM. **No `Config` edits are required.** Record the printed `ru_maxrss`.
+- **After building R4 (no third restart required)**: Because R4's `ru_maxrss` is already saved in `stats.pkl`, you do **not** need to restart again. From the same session, run **5.1** to load the cached Primary Index, **5.3** to build/load E1 compression & E2 skipping/MaxScore artifacts, and **5.4** to display the Section 7.3 summary table, then run Section 2 query loading and Section 6 evaluation. (Optionally, you can do a fresh top-to-bottom **`Run all`** once both indexes are persisted on Drive to verify clean end-to-end execution.)
+- Once all indexes are persisted on Drive, normal notebook runs skip rebuilding and can execute straight through from top to bottom (**5.0 → 5.1 → 5.2 → 5.3 → 5.4**).
+
+---
+
+## [2026-12-21] Split Section 5 Indexing Runs & Standardize Notebook Headings
+
+- **Modified Files / Cells**:
+  - `Project_1_Building_a_Search_Engine_from_Scratch.ipynb` (Section 1 Cell 9, Section 2 Cell 12, Section 3 Cell 37, Section 5 Cells 47–56, Section 6 Cells 58–69; total `71` cells)
+  - `working_changes/report.md`
+- **Objective Summary**:
+  - Split Section 5 (`# 5. Indexing Runs`) into separate code cells for the indexing helper, Primary Index (`5.1`), standalone R4 `NoStem+NoStop` Index (`5.2`, with a guarded reuse check so it runs cleanly after a restart without editing `Config`), E1/E2 artifacts (`5.3`), and Section 7.3 summary table (`5.4`), and updated Cell 47's restart protocol accordingly.
+  - Added `##` markdown subheading cells across Section 2 (`## Collection Download and Extraction`), Section 5 (`## 5.1`–`## 5.4`), and Section 6 (all 6 evaluation/extension cells, replacing `# === ... ===` banner comments).
+  - Removed bold formatting from `## Configuration Cell` (Section 1) and removed the stray leading space before `### E2.1` (Section 3).
+- **Theory & Requirements Alignment**:
+  - Requirements: `Project 1 Requirements.md` — Section 6 (clean 7-section notebook structure and readability) and Section 7.3 (measuring uninflated `ru_maxrss` via clean Colab runtime restarts).
+- **Verification & Re-run Status**:
+  - Verified locally via PowerShell `ConvertFrom-Json` (`71` cells, `71` unique cell IDs, UTF-8 without BOM, LF line endings, `0` markdown headings with leading spaces).
+  - Google Colab re-run required: **Yes** — Section 5 saved outputs were cleared across the split cells, and Primary/R4 must be run in separate restarted sessions if recording fresh uninflated `ru_maxrss` values.
+- **Suggested Git Commit Message**: `refactor(notebook): split Section 5 indexing runs and standardize section headings`
