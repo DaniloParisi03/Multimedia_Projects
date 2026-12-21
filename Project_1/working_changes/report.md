@@ -73,3 +73,15 @@
   - Labs: `Labs/50 - Query Processing.ipynb` (DAAT conjunctive intersection with skip pointers)
 - **Verification & Re-run Status**: Verified locally via PowerShell `ConvertFrom-Json` (`72` cells, `72` unique IDs, UTF-8 without BOM, LF line endings) and inspected updated lines of Cells 46 and 57. Re-run **only Cell 46 and Cell 57** in Google Colab to refresh their saved outputs (no indexing, R1–R4, E1, E2, or E7 evaluation cells are affected).
 - **Suggested Git Commit Message**: `test(e2): add skip boundary and 3-term leapfrog tests and un-truncate summary table`
+
+## [2026-12-21] SPEC_002 — Clean Section Markdown Summaries & Consistent Subsection Numbering
+
+- **Spec**: [`specs/SPEC_002_clean_section_markdown_summaries.md`](../specs/SPEC_002_clean_section_markdown_summaries.md)
+- **Modified Files / Cells**: `Project_1_Building_a_Search_Engine_from_Scratch.ipynb` — 38 existing markdown cells in Sections 1–6 plus 1 new split markdown cell (`md31C1Pipe00`, `## 3.1 C1 — Document Processing Pipeline`); total cells `72` → `73`. Zero code cells, outputs, or `# 7. Report` modified.
+- **Objective Summary**: Deleted all verbatim `Project 1 Requirements.md` blockquotes (`**(Section ...)**` + `> "..."`) across Sections 1–6, replaced them with compact structured bullet summaries citing requirement tags (`C1`–`C5`, `E1`, `E2`, `E7`, `Sec. 6`, `Sec. 7.x`) and relevant lecture-note / `Labs/` references, and added consistent numeric prefixes to all `##` headings (`1.1–1.5`, `2.1–2.2`, `3.1–3.6`, `5.0–5.4`, `6.1–6.6`). Kept `###` subheadings unnumbered (except `E2.1–E2.3`) and kept a compact restart note in `# 5. Indexing Runs`.
+- **Theory & Requirements Alignment**:
+  - Requirements: `Project 1 Requirements.md` — Sec. 3, Sec. 4, Sec. 5.1 (C1–C5), Sec. 5.2 (E1, E2, E7), Sec. 6, Sec. 7.1–7.5
+  - Lecture Notes: `01-Lecture Notes on Information Retrieval.pdf` — Ch. 2, Ch. 3 (§3.3), Ch. 4 (§4.2–§4.3, §4.9), Ch. 5 (§5.1–§5.3), Ch. 6 & Ch. 8, Ch. 9 (§9.6)
+  - Labs: `Labs/01`, `Labs/20`, `Labs/30`, `Labs/40`, `Labs/50`, `Labs/80` (PyTerrier labs 60/70 not used)
+- **Verification & Re-run Status**: Verified locally via PowerShell `ConvertFrom-Json` (`73` cells, `73` unique IDs, UTF-8 without BOM, LF line endings) and SHA-256 verification confirming all 33 code cells (source + outputs) and `# 7. Report` are byte-for-byte unchanged. Zero Google Colab re-run required (markdown-only edit).
+- **Suggested Git Commit Message**: `docs(notebook): replace requirement quotes with structured summaries and number subsections`
