@@ -120,3 +120,15 @@
   - Labs: N/A (documentation-only execution guide update)
 - **Verification & Re-run Status**: Verified locally via PowerShell `ConvertFrom-Json` (`73` cells, `73` unique IDs, Cell 48 matches verbatim). No Google Colab re-run required for this markdown-only edit (Cell 69 from `SPEC_004` still awaits Colab execution).
 - **Suggested Git Commit Message**: `docs(sec5): simplify post-indexing restart instructions to Restart and Run all`
+
+## [2026-12-22] SPEC_006 — Print Full Index Construction Summary on Cached Drive Load
+
+- **Spec**: [`specs/SPEC_006_print_index_summary_on_cached_load.md`](../specs/SPEC_006_print_index_summary_on_cached_load.md)
+- **Modified Files / Cells**: `Project_1_Building_a_Search_Engine_from_Scratch.ipynb` — Cell 28 (`print_index_summary()`, `spimi_build_index()`), Cell 50 (`build_or_load_index()`), and Cell 56 (E2 cached-load branch)
+- **Objective Summary**: Extracted `print_index_summary(stats, show_expected_delta=False)` in Cell 28 (gracefully rendering missing/`None` legacy fields as `"N/A"`), called it from both `spimi_build_index()` and the cached Drive-load branch of `build_or_load_index()` (Cell 50), and called the existing `_print_e2_build_summary()` in Cell 56's E2 cached-load branch when `build_time_seconds` is present in `e2_meta.pkl`. This lets a single cached `Runtime -> Restart session` + `Runtime -> Run all` print the full Section 7.3 indexing stats (phase times, `Peak RSS`, `ru_maxrss`, component sizes, and E2 build summary) without rebuilding. *(E1 does not persist build time to disk and was left unchanged to avoid rebuilding it.)*
+- **Theory & Requirements Alignment**:
+  - Requirements: `Project 1 Requirements.md` — Sec. 6 (skip long builds when cached on Drive; reproducible top-to-bottom outputs), Sec. 7.3 (indexing time split, `ru_maxrss`, and component sizes in bytes)
+  - Lecture Notes: `01-Lecture Notes on Information Retrieval.pdf` — Ch. 3 §3.3 (SPIMI phases), Ch. 9 §9.6 (efficiency reporting)
+  - Labs: `Labs/30 - Indexing.ipynb`
+- **Verification & Re-run Status**: Verified locally via PowerShell `ConvertFrom-Json` (`73` cells, `73` unique IDs, `print_index_summary` defined in Cell 28 and called in Cells 28 and 50, `_print_e2_build_summary` called in Cell 56's E2 cached-load branch). **Google Colab re-run required**: no re-indexing needed — run one clean `Runtime -> Restart session` + `Runtime -> Run all` against the existing Drive indexes so Cells 52, 54, and 56 display the full cached summaries.
+- **Suggested Git Commit Message**: `feat(indexing): print full stats summary when loading cached indexes from Drive`
