@@ -65,4 +65,14 @@ Short log of **only the edits already applied** to `Project_2_Dense_Retrieval.ip
   - Extracted `load_trec_top_doc_ids`, `benchmark_ann_entry`, `select_operating_points`, and `plot_recall_latency_curves`.
   - Added config-fingerprinted `.meta.json` checks to both CPU latency CSVs, changed `benchmark_query_encoding_cpu` to `cfg: Config | None = None`, freed `q_cpu_model`/`q_tok` after timing, used consistent `np.mean(vals_*)` in `I vs D`, safe model-keyed MTEB lookup, TREC-COVID 50-query power note, replaced magic literals with `config.*`, and cited `Labs/80` (cells 47–52) and `Labs/91` (cell 43).
 
-*Phase 1 complete — only code cells `[05]`, `[07]`, `[09]`, `[11]`, `[14]`, `[16]`, `[18]`, `[20]`, `[22]`, `[24]`, `[26]`–`[29]`, `[31]`, `[33]`, `[35]`, `[37]`, `[39]`, `[40]`, and `[42]` were edited. Zero markdown cells and zero `project_2_dense_retrieval.py` edits.*
+## Section 3.14 — Post-Review Hardening (`2026-12-28`)
+
+- **Cell `[14]` (`[Robustness]`):** Added `atomic_save_csv(path, df)` (`.tmp` + `os.replace`, auto `os.makedirs`).
+- **Cell `[16]` (`[Spec]` `[Bug]` `[Robustness]`):** Set `use_fp16=False` in `encode_and_cache_queries` for exact `float32` query parity with `search()` and CPU latency; added `allow_missing_queries: bool = False` to `verify_trec_run` so `allow_fewer_than_k=True` still requires every expected query to have at least 1 result.
+- **Cells `[24]`, `[31]`, `[35]` (`[Bug]` `[Robustness]`):** Guarded C6 `globals()` shortcuts with `doc_embeddings_model` and `c3_ivf_config_key = (MODEL_NAME, SEED, IVF_MAX_ITER, KMEANS_SAMPLE_FACTOR)`, and keyed `_SEARCH_CACHE["ivf"]` by `ivf_cfg_key`.
+- **Cell `[26]` (`[Robustness]`):** Released `model` and `tokenizer` alongside `st_model` before `torch.cuda.empty_cache()`.
+- **Cells `[39]` & `[42]` (`[Robustness]`):** Added `seed`, `ivf_max_iter`, `kmeans_sample_factor`, `ann_collections`, `faiss_version`, and `doc_matrices` to `c3_c4_expected_meta`; switched both CPU cache CSV writes to `atomic_save_csv(...)`.
+- **Markdown Cells `[17]`, `[19]`, `[36]` (`[Spec]`):** Updated C3 search description to `IVF_SINGLE_MATMUL=False` default (citing NIR Ch. 8 Alg. 8.1 and Sec. 10 FAQ); removed unverified `(as in lab NIR20)` note; generalized Cell `[36]` prose from `e5-small-v2` to the active `Config` model.
+- **Helper Extractions — Cells `[14]`, `[26]`, `[35]`, `[42]` (`[Style]`):** Extracted `_validate_or_reset_chunks_dir`, `_check_st_model_config`, `_sample_c1_validation_texts`, `_build_row_entry`, `_ann_run_entry`, `summarize_exact_vs_ann`, and `build_qualitative_comparison`.
+
+*Phase 1 (`3.1`–`3.14`) complete — `project_2_dense_retrieval.py` untouched.*

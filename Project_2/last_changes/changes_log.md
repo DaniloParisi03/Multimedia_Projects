@@ -155,6 +155,45 @@ Extract clean, single-purpose helpers matching Project 1's naming/docstring styl
 
 ---
 
+## Phase 1.5 — Post-Review Hardening (Section 3.14 Code Fixes)
+
+- **Date:** 2026-12-28
+- **Status:** Applied (code cells `[14]`, `[16]`, `[24]`, `[26]`, `[31]`, `[35]`, `[39]`, `[42]` and markdown cells `[17]`, `[19]`, `[36]`; `project_2_dense_retrieval.py` untouched)
+- **Tags:** `[Bug]` `[Spec]` `[Robustness]` `[Style]`
+- **Note:** Notebook must be re-run in Google Colab (GPU for encoding/query cache, single-threaded CPU for latency CSVs) to regenerate saved outputs and confirm Python runtime execution.
+
+1. **C6 `search()` stale-globals guard — `[Bug]` `[Robustness]`**
+   - **Problem:** `_get_search_collection_vectors` and `_get_search_ivf_index` (Cell `[24]`) returned unkeyed notebook globals (`doc_embeddings`, `c3_ivf_indexes`) before checking the model-keyed `_SEARCH_CACHE`, risking silent cross-model or stale-IVF mismatches when changing `Config` or adding E7.
+   - **Fix:** Tagged `doc_embeddings_model: str = config.MODEL_NAME` (Cell `[31]`) and `c3_ivf_config_key: tuple = (config.MODEL_NAME, config.SEED, config.IVF_MAX_ITER, config.KMEANS_SAMPLE_FACTOR)` (Cell `[35]`); guarded `globals()` lookups and keyed `_SEARCH_CACHE["ivf"]` with `ivf_cfg_key` in Cell `[24]`.
+
+2. **Query encoding `float32` parity — `[Spec]` `[Bug]`**
+   - **Problem:** `encode_and_cache_queries` (Cell `[16]`) used `use_fp16=cfg.USE_FP16_AUTOCAST` (`True`), whereas `search()` (Cell `[24]`) and CPU query latency (Cell `[42]`) always encode queries in `float32`.
+   - **Fix:** Set `use_fp16=False` in `encode_and_cache_queries` with an inline Sec. 4.3 comment so saved Runs `D`/`I`/`F` match `search()` and CPU latency exactly.
+
+3. **Complete CSV cache metadata & atomic CSV writes — `[Robustness]`**
+   - **Problem:** `c3_c4_expected_meta` (Cell `[39]`) omitted `SEED`, `IVF_MAX_ITER`, `KMEANS_SAMPLE_FACTOR`, `ANN_COLLECTIONS`, `faiss_version`, and `doc_matrices`; both CPU CSVs used non-atomic `.to_csv(...)`.
+   - **Fix:** Added `atomic_save_csv(path, df)` in Cell `[14]`, added all 6 missing fields to `c3_c4_expected_meta` in Cell `[39]`, and replaced `.to_csv(...)` in Cells `[39]` and `[42]` with `atomic_save_csv(...)`.
+
+4. **Zero-result query enforcement in `verify_trec_run` — `[Spec]` `[Robustness]`**
+   - **Problem:** Passing `allow_fewer_than_k=True` skipped `assert not missing`, allowing 0-result ANN queries to pass Section 5 and fail later in Cell `[37]`.
+   - **Fix:** Added `allow_missing_queries: bool = False` to `verify_trec_run` (Cell `[16]`), so `allow_fewer_than_k=True` permits `1..k` results per query while still asserting every expected query is present.
+
+5. **GPU VRAM release order in C1 test — `[Robustness]`**
+   - **Problem:** `test_c1_encoding_validation` (Cell `[26]`) called `torch.cuda.empty_cache()` while `model` and `tokenizer` were still referenced locally.
+   - **Fix:** Changed `del st_model` to `del st_model, model, tokenizer` before `torch.cuda.empty_cache()`.
+
+6. **Markdown alignment — `[Spec]`**
+   - **Problem:** Cell `[17]` described `IVF_SINGLE_MATMUL=True` as default (contradicting `Config`), Cell `[19]` cited an unverified `lab NIR20` reference, and Cell `[36]` hardcoded `e5-small-v2` in prose.
+   - **Fix:** Updated Cell `[17]` to describe `IVF_SINGLE_MATMUL=False` as default (citing NIR Ch. 8 Alg. 8.1 and Sec. 10 FAQ), removed `(as in lab NIR20)` from Cell `[19]`, and generalized Cell `[36]` to "the active `Config` model".
+
+7. **Short helper extractions — `[Style]`**
+   - **Problem:** `_encode_collection_chunks` (Cell `[14]`), `test_c1_encoding_validation` (Cell `[26]`), Cell `[35]`, and Cell `[42]` mixed setup/formatting boilerplate with main logic.
+   - **Fix:** Extracted `_validate_or_reset_chunks_dir` (Cell `[14]`), `_check_st_model_config` and `_sample_c1_validation_texts` (Cell `[26]`, E7-reusable), `_build_row_entry` and `_ann_run_entry` (Cell `[35]`), and `summarize_exact_vs_ann` and `build_qualitative_comparison` (Cell `[42]`).
+
+- **Kept intentionally:** `replace` and `AutoModelForSequenceClassification` in Cell `[05]` (used immediately in Phase 2 E6/E7).
+
+---
+
 ## Phase 2 — Adding Extensions E5, E6 & E7 (Clean Modular Additions)
 
 - **Date:** 2026-12-28
