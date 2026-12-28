@@ -16,8 +16,7 @@ Single cumulative log collecting every proposed and applied edit to `Project_2_D
 | # | Date | Change | Tags | Status |
 | --- | --- | --- | --- | --- |
 | 1 | 2026-12-28 | Remove `cfg: Config = config` from all 12 functions | `[Robustness]` `[Style]` | Superseded by Phase 1C (E7 needs `cfg: Config | None = None` on 5 multi-model functions) |
-| **Phase 1 — Sec. 1 (1A + 1B)** | 2026-12-28 | **Section 1 Setup, Colab cleanup, `Config` filename constants & path helpers, `IVF_SINGLE_MATMUL = False` (Cells `[05]`, `[07]`, `[09]`)** | `[Hardcoded]` `[Robustness]` `[Style]` | **Applied (2026-12-28)** |
-| **Phase 1 — Sec. 2–6 (1C–1F)** | 2026-12-28 | **Core Fixes, `cfg` cleanup, Helper Refactoring & C7 Test Tightening (code cells only)** | `[Bug]` `[Spec]` `[Robustness]` `[Style]` | Proposed / Pending |
+| **Phase 1 — COMPLETE (3.1–3.13)** | 2026-12-28 | **All Core Fixes, Colab cleanup, `Config` path helpers, `IVF_SINGLE_MATMUL = False`, `cfg` cleanup, 12+ helpers, C7 test tightening, config-fingerprinted `.trec`/`.csv` caches (21 code cells; 0 markdown edits)** | `[Bug]` `[Spec]` `[Hardcoded]` `[Robustness]` `[Style]` | **Applied (2026-12-28)** |
 | **Phase 2** | 2026-12-28 | **Add Extensions E5 (Hybrid), E6 (Cross-Encoder Re-Ranking) & E7 (3 Encoders + Compression)** | `[Spec]` `[Style]` | Proposed (Planned After Phase 1) |
 
 ---
@@ -47,7 +46,7 @@ Extracted from `Project_1_Building_a_Search_Engine_from_Scratch.ipynb` (73 cells
 ## Phase 1 — Core Fixes, Colab Cleanup, Helper Refactoring & Code Reordering
 
 - **Date:** 2026-12-28
-- **Status:** Partially Applied — **Section 1 (1A + 1B) Applied (2026-12-28)**; Sections 2–6 (1C–1F) Pending.
+- **Status:** **COMPLETE — All of Phase 1 (`3.1`–`3.13`) Applied (2026-12-28)**. Ready for Phase 2 (E5, E6, E7).
 - **Tags:** `[Bug]` `[Spec]` `[Hardcoded]` `[Robustness]` `[Style]`
 - **Markdown/text cells touched:** **NONE (code cells only)**.
 - **Edit target:** `Project_2_Dense_Retrieval.ipynb` **only** (do **not** edit `project_2_dense_retrieval.py`).
@@ -247,6 +246,12 @@ E7_TRUNCATION_DIMS: tuple[int, ...] = (64, 128, 256)
 - **E6 Evaluation:** `nDCG@10` & `R@100` for `k ∈ {10, 20, 50, 100}`, paired t-tests vs. Stage 1, **single-thread CPU re-ranking latency** (mean / median / p95 ms per query, with warm-up, cached to Drive CSV), and plots of **`nDCG@10` vs. $k$** and **`nDCG@10` vs. CPU latency (ms)**.
   - *(Colab runtime note: scoring `k=100` × 648 FiQA queries on 1 CPU thread is heavy — verify 1-query speed first and checkpoint per `(collection, k)` row to Drive CSV so disconnects never lose work.)*
 - **E7 Evaluation:** Table with `nDCG@10`, `R@100`, index size (`bytes` & `MB`), encoding throughput (`docs/s`), paired t-tests vs. main `e5-small-v2` `float32`, plus the two required plots: **`nDCG@10` vs. index size** and **`nDCG@10` vs. encoding throughput**.
+
+---
+
+## Optional / To Be Discussed Later
+
+- **Cell `[11]` (`2. Data`) — `clear_output(wait=True)` (`[Style]`):** Import `clear_output` alongside `display` (`from IPython.display import clear_output, display`) and call `clear_output(wait=True)` right after the `ir_datasets` loading loop before printing the summary table and sample doc/query. Strips the ~241 lines of `ir_datasets` download/docstore `stderr` progress spam from saved outputs (Sec. 6: *"keep outputs short"*) while keeping live progress visible during execution and preserving errors if a download fails. **Status:** Deferred — to be discussed later.
 
 ---
 
