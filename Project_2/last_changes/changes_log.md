@@ -17,7 +17,8 @@ Single cumulative log collecting every proposed and applied edit to `Project_2_D
 | --- | --- | --- | --- | --- |
 | 1 | 2026-12-28 | Remove `cfg: Config = config` from all 12 functions | `[Robustness]` `[Style]` | Superseded by Phase 1C (E7 needs `cfg: Config | None = None` on 5 multi-model functions) |
 | **Phase 1 — COMPLETE (3.1–3.13)** | 2026-12-28 | **All Core Fixes, Colab cleanup, `Config` path helpers, `IVF_SINGLE_MATMUL = False`, `cfg` cleanup, 12+ helpers, C7 test tightening, config-fingerprinted `.trec`/`.csv` caches (21 code cells; 0 markdown edits)** | `[Bug]` `[Spec]` `[Hardcoded]` `[Robustness]` `[Style]` | **Applied (2026-12-28)** |
-| **Phase 2** | 2026-12-28 | **Add Extensions E5 (Hybrid), E6 (Cross-Encoder Re-Ranking) & E7 (3 Encoders + Compression)** | `[Spec]` `[Style]` | Proposed (Planned After Phase 1) |
+| **Phase 2** | 2026-12-28 | **Add Extensions E5 (Hybrid), E6 (Cross-Encoder Re-Ranking) & E7 (3 Encoders + Compression)** | `[Spec]` `[Style]` | Written 2026-12-29 (see *Phase 2 — What Was Implemented*); **to be run on Colab** |
+| **2.0** | 2026-12-29 | **Faster k-means update, `float32` query cache check, markdown in Project 1 style** | `[Robustness]` `[Style]` | Written; **to be run on Colab** |
 
 ---
 
@@ -197,7 +198,7 @@ Extract clean, single-purpose helpers matching Project 1's naming/docstring styl
 ## Phase 2 — Adding Extensions E5, E6 & E7 (Clean Modular Additions)
 
 - **Date:** 2026-12-28
-- **Status:** Proposed (Planned After Phase 1 Is Applied & Verified)
+- **Status:** Written on 2026-12-29, to be run on Colab. The plan below is kept as it was; the differences are listed in *Phase 2 — What Was Implemented*.
 - **Tags:** `[Spec]` `[Style]`
 - **Design Synergy:**
   - **E7** reuses `C1`/`C2` directly via `dataclasses.replace(config, ...)` + `cfg=enc_cfg`.
@@ -285,6 +286,33 @@ E7_TRUNCATION_DIMS: tuple[int, ...] = (64, 128, 256)
 - **E6 Evaluation:** `nDCG@10` & `R@100` for `k ∈ {10, 20, 50, 100}`, paired t-tests vs. Stage 1, **single-thread CPU re-ranking latency** (mean / median / p95 ms per query, with warm-up, cached to Drive CSV), and plots of **`nDCG@10` vs. $k$** and **`nDCG@10` vs. CPU latency (ms)**.
   - *(Colab runtime note: scoring `k=100` × 648 FiQA queries on 1 CPU thread is heavy — verify 1-query speed first and checkpoint per `(collection, k)` row to Drive CSV so disconnects never lose work.)*
 - **E7 Evaluation:** Table with `nDCG@10`, `R@100`, index size (`bytes` & `MB`), encoding throughput (`docs/s`), paired t-tests vs. main `e5-small-v2` `float32`, plus the two required plots: **`nDCG@10` vs. index size** and **`nDCG@10` vs. encoding throughput**.
+
+---
+
+## Phase 2 — What Was Implemented (2026-12-29)
+
+### Core changes
+1. **k-means update (`_update_spherical_centroids`, Sec. 3.3)** `[Robustness]`
+   - **Problem:** `np.add.at(sums, assign, train_vecs)` adds `float32` values into a `float64` array. With mixed dtypes NumPy leaves its fast path, so the update took most of the training time.
+   - **Fix:** the vectors are converted to `float64` first. On random data of the size of FiQA (57,638 x 384, 1024 cells, 3 iterations) the time went from 9.5 s to 1.4 s, with identical centroids and objectives.
+2. **Query embeddings (`encode_and_cache_queries`, Sec. 3.2)** `[Robustness]`
+   - **Problem:** queries are now encoded in `float32`, but embeddings saved on Drive by an older version in `float16` autocast were still accepted, and the runs made from them too.
+   - **Fix:** the statistics file stores `"precision": "fp32"`; files without it are encoded again. The metadata of every dense run and of the ANN latency table also contains the fingerprint of the query matrix, so the old runs and latencies are produced again once.
+3. **One field to switch encoder (`Config`, Sec. 1.4)** `[Hardcoded]`: `ENCODERS` holds pooling, prefixes, maximum length and dimension of the three encoders; `MODEL_NAME` selects one of them.
+4. **Markdown** `[Style]`: numbered headings and short bullets, as in Project 1.
+
+### Extensions, in the order E7, E5, E6
+| | Code | Tests | Runs | Evaluation |
+| --- | --- | --- | --- | --- |
+| **E7** | 3.7 | 4.5 | 5.4 | 6.5 |
+| **E5** | 3.8 | 4.6 | 5.5 | 6.6 |
+| **E6** | 3.9 | 4.7 | 5.6 | 6.7 |
+
+### Differences from the plan (2A-2F)
+- **Order:** E7 comes first because it chooses the encoder (best `nDCG@10` on `beir/fiqa/dev`) used by E5 and E6. If it is not `MODEL_NAME`, Sec. 5.4 prints a note: Sec. 4.2 of the specification asks for one main model in the core and in the extensions.
+- **E5:** documents with BM25 score 0 are removed before the fusion, because they contain no query term and RRF would reward them for their rank.
+- **E6:** BM25 alone is also a candidate first stage. The CPU latency is measured on `E6_LATENCY_QUERIES = 20` queries per collection, because all the 648 FiQA queries would take hours on one thread (deviation from Sec. 7.4, to be written in the report). It is saved after every collection.
+- **E7:** compressed vectors are decoded to `float32` and searched with `batch_exact_search`, so C2 is reused and the loss comes only from the compression.
 
 ---
 

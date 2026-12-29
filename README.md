@@ -47,6 +47,10 @@ Notebook: [`Project_2/Project_2_Dense_Retrieval.ipynb`](Project_2/Project_2_Dens
   - **C4:** Baseline comparison against `faiss-cpu` (`IndexFlatIP`, `IndexIVFFlat`, `IndexHNSWFlat`).
   - **C5:** Lexical **BM25** baseline using `bm25s` + `PyStemmer`.
   - **C6 & C7:** Unified `search()` interface, single-threaded CPU latency/recall trade-off evaluation, and toy regression tests.
+- **Extensions:**
+  - **E7 — Model and Embedding Compression:** three encoders (`all-MiniLM-L6-v2`, `e5-small-v2`, `bge-small-en-v1.5`) and five compressed forms of the main model (`float16`, `int8`, truncation to 256/128/64 dimensions), with effectiveness vs. index size and encoding throughput. The best encoder on `beir/fiqa/dev` is used by E5 and E6.
+  - **E5 — Hybrid Retrieval:** Reciprocal Rank Fusion ($\eta = 60$) and min–max score fusion of BM25 and dense retrieval, with $\lambda$ tuned on `beir/fiqa/dev`.
+  - **E6 — Cross-Encoder Re-Ranking:** the best first stage is re-ranked with `cross-encoder/ms-marco-MiniLM-L-6-v2` at depths $k \in \{10, 20, 50, 100\}$, with `nDCG@10` and single-thread CPU latency for each depth.
 
 ## Running the Notebooks
 
