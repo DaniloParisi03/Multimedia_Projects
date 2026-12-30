@@ -20,6 +20,7 @@ Single cumulative log collecting every proposed and applied edit to `Project_2_D
 | **Phase 2** | 2026-12-28 | **Add Extensions E5 (Hybrid), E6 (Cross-Encoder Re-Ranking) & E7 (3 Encoders + Compression)** | `[Spec]` `[Style]` | Written 2026-12-29 (see *Phase 2 — What Was Implemented*); **run on Colab 2026-12-30** |
 | **2.0** | 2026-12-29 | **Faster k-means update, `float32` query cache check, markdown in Project 1 style** | `[Robustness]` `[Style]` | **Run on Colab 2026-12-30** (k-means gain on Colab is small, see the note in *Core changes*) |
 | **2.1** | 2026-12-30 | **Main model changed to `BAAI/bge-small-en-v1.5` (choice of E7); Section 7 Report written from the saved outputs** | `[Spec]` | Written; fields marked `[TO COMPLETE]` are for the team |
+| **2.2** | 2026-12-30 | **Update Section 7 Report (`Cells [77]`–`[82]`) to fresh free-tier Tesla T4 + CPU outputs, fix minor rounding/consistency slips, and add Section `7.7` (Team Contributions & AI Assistance)** | `[Spec]` | **Applied (2026-12-30)** |
 
 ---
 
@@ -330,3 +331,64 @@ E7_TRUNCATION_DIMS: tuple[int, ...] = (64, 128, 256)
 3. **Colab Execution Checklist:**
    - **GPU runtime (T4):** run Sec. 5 Core + E7 encoding + E6 batched scoring once (saves all embeddings/scores to Drive).
    - **CPU runtime (1 thread):** run top-to-bottom so every test (C7 + E5/E6/E7) passes and every latency benchmark/CSV/plot is generated cleanly under single-thread CPU rules.
+
+---
+
+## Entry 2.2 — Update Section 7 Report to Fresh Tesla T4 + CPU Outputs & Add Section `7.7`
+
+- **Date:** 2026-12-30
+- **Status:** **Applied (2026-12-30)** — verified against saved T4 + CPU outputs (`[TO COMPLETE]` placeholders remain in Cell `[83]` for team names/roles and AI declaration)
+- **Tags:** `[Spec]`
+- **Target cells:** Markdown cells `[77]` (`7.1`), `[78]` (`7.2`), `[79]` (`7.3`), `[80]` (`7.4`), `[81]` (`7.5`), `[82]` (`7.6`), plus new markdown cell `[83]` (`7.7`).
+- **Code cells / helper functions modified:** **None** (0 code cells touched, 0 saved outputs altered, 0 helper functions introduced).
+- **Edit target:** `Project_2_Dense_Retrieval.ipynb` **only** (`project_2_dense_retrieval.py` remains untouched).
+
+### Simple Explanation
+The notebook was re-run end to end on a **free Google Colab Tesla T4 GPU** (Sections 1–5) followed by a **CPU runtime** (all tests, evaluations, and single-thread latencies). Section 7 (`Cells [77]`–`[82]`) still contains numbers from the earlier `NVIDIA L4` run, an unfinished `[TO COMPLETE]` paid-Colab placeholder, a few minor rounding/consistency slips flagged in `review_project_2.md`, and is missing the mandatory Section `7.7` (team member contributions & AI assistant declaration). This edit updates every number verbatim to match the latest saved outputs and resolves both submission blockers.
+
+### Problem / Fix Breakdown
+
+1. **`7.1` (`Cell [77]`) — `[Spec]`**
+   - **Problem:** Main findings still report the old `L4`/previous-CPU IVF speed-ups (`8.8x` / `13.1x`).
+   - **Fix:** Update to **`9.0x` on FiQA-2018** (`8.97x`) and **`10.0x` on TREC-COVID** (`10.05x`).
+
+2. **`7.2` (`Cell [78]`) — `[Spec]`**
+   - **Problem:** `all-MiniLM-L6-v2` `beir/fiqa/dev` `nDCG@10` is listed as `0.3879`.
+   - **Fix:** Update to **`0.3874`** (keeping `0.4093` for `bge-small-en-v1.5` and `0.3823` for `e5-small-v2`).
+
+3. **`7.3` (`Cell [79]`) — `[Spec]` (Submission Blocker)**
+   - **Problem:** Runtime table lists `NVIDIA L4` and leaves `**[TO COMPLETE: state whether a paid Colab plan was used.]**`.
+   - **Fix:** Replace with **`NVIDIA Tesla T4` (free Google Colab GPU runtime)** and confirm 100% free-runtime reproducibility (~10.9 min total encoding time for the main model).
+
+4. **`7.4` (`Cell [80]`) — `[Spec]`**
+   - **Problem:** All encoding, build-time, query-latency, IVF grid, operating-point, and FAISS tables still reflect the previous run; qualitative prose includes 3 unprinted corpus term-frequency counts.
+   - **Fix:**
+     - **Encoding cost & CPU query encoding table:** Update T4 times/throughputs (`17.9 s / 289`, `13.6 s / 267`, `126.8 s / 455`, `494.7 s / 346` docs/s), CPU query encoding latencies (`55.7 / 52.3 / 86.1`, `35.9 / 33.8 / 49.7`, `45.6 / 41.9 / 66.4`, `61.9 / 60.5 / 75.0` ms; mean range `36–62 ms`), and end-to-end totals (FiQA `56.0 ms` → `46.7 ms`; TREC-COVID `88.7 ms` → `64.5 ms`).
+     - **Index size & build time table:** Update all 8 rows to the uniform cached timings (`FiQA`: Flat `0.1`, C3 IVF `4.3/0.2`, `23.2/1.0`, `49.9/1.9` [converged in 18 iters], FAISS IVF `1.7/0.2`, `6.0/0.5`, `20.8/2.8`, HNSW `14.2`; `TREC-COVID`: Flat `0.2`, C3 IVF `4.3/0.6`, `27.6/1.7`, `162.0/7.1`, FAISS IVF `2.8/0.8`, `17.4/1.7`, `64.8/6.3`, HNSW `49.4`); update TREC-COVID `4096` per-iteration note to **`8.1 s` vs. `6.5 s`**.
+     - **Comparison 1 (`D vs B`):** Update TREC-COVID Dense `nDCG@10` to **`0.7575`** (max MTEB diff **`0.0015`**) and remove unprinted corpus term-frequency counts in qualitative prose (L54–55) so every number comes strictly from Sections 4–6 outputs.
+     - **Comparison 2 (`I vs D`):** Update all 48 grid entries verbatim from `Cell [65]` out[4], update TREC-COVID `4096/16` prose (`RR@10 = 0.842`, `nDCG@10 = 0.7540` vs. exact `0.7575`, and `4096/32` `0.7692`), and update operating-point table + t-tests (FiQA Exact `10.46 / 10.36 / 12.71`, IVF `1024/64` `0.3974* / 0.6776 / 0.971 / 0.929 / 1.17 / 1.14 / 1.51 / 9.0x`, `p = 0.008`; TREC-COVID Exact `0.7575 / 26.87 / 26.37 / 30.44`, IVF `4096/128` `0.7602 / 0.1293 / 0.962 / 0.918 / 2.67 / 2.44 / 3.44 / 10.0x`, `p = 0.699`).
+     - **Comparison 3 (`I vs F`):** Update all 10 operating-point rows (FiQA FlatIP `8.64 / 1.2x`, Our IVF `1.17 / 9.0x`, FAISS IVF `0.84 / 12.5x`, HNSW `0.50 / 20.9x`; TREC-COVID FlatIP `RR@10=0.998 / 25.66 / 1.0x`, Our IVF `2.67 / 10.0x`, FAISS IVF `2.05 / 13.1x`, HNSW `0.49 / 54.5x`) and ratios (FAISS IVF `1.40x` / `0.33 ms` faster on FiQA and `1.31x` / `0.63 ms` faster on TREC-COVID; HNSW `2.3x` / `5.4x` faster than our IVF).
+
+5. **`7.5` (`Cell [81]`) — `[Spec]`**
+   - **Problem:** Extension tables and prose still reflect the earlier `L4`/CPU run and contain minor rounding slips (`384` vs `384.1` bytes/vector for `int8`, `0.107` vs `0.108` for TREC-COVID BM25 `R@100`).
+   - **Fix:**
+     - **E7 Encoders:** Update `e5-small-v2` FiQA `0.3748`, `all-MiniLM-L6-v2` TREC-COVID `0.4725`, `bge-small-en-v1.5` TREC-COVID `0.7575`, FiQA T4 throughputs (`927`, `447`, `455` docs/s), and speedup range (`1.7–2.2x` on T4).
+     - **E7 Compression:** Update `FiQA int8` `0.4035`, `TREC-COVID` `float32` `0.7575`, `float16` `0.7582`, `int8` **`0.7620*`** (`p = 0.028`, tiny significant *gain* on 50 queries, no significant loss anywhere, `RR@10 >= 98.8%`), `trunc256` `0.7192*`, `trunc128` `0.6717*`, `trunc64` `0.5332*`, and note `384.1` bytes/vector on FiQA for `int8` (3,072 B metadata).
+     - **E5 Hybrid:** Update `beir/fiqa/dev` `lambda=0.7` `nDCG@10` to **`0.4209`**, FiQA RRF to **`0.3645*`**, TREC-COVID Dense to **`0.7575`**, TREC-COVID BM25 `R@100` to **`0.108`** (`0.1075`).
+     - **E6 Cross-Encoder:** Update CPU latency ranges (`1.8–2.5`, `3.7–5.1`, `8.5–12.3`, `17.4–24.0` s) and per-document cost (`0.17–0.25 s`).
+
+6. **`7.6` (`Cell [82]`) — `[Spec]`**
+   - **Problem:** Latency-inversion example in item 2 references the old run.
+   - **Fix:** Update example to match the new saved run (FiQA `N_list=4096`: `N_probe=4` at `0.42 ms` appears faster than `N_probe=2` at `0.62 ms`; TREC-COVID `N_list=4096`: `N_probe=32` at `0.90 ms` < `N_probe=16` at `1.19 ms`).
+
+7. **New `7.7` (`Cell [83]`) — `[Spec]` (Submission Blocker)**
+   - **Problem:** Mandatory Section `7.7` (team member contributions and declared use of AI assistants, Spec Sec. 3 & Sec. 8 item 7) is missing.
+   - **Fix:** Append `## 7.7 Team Contributions and AI Assistance` with the team's provided names/roles and AI declaration (or clean `[TO COMPLETE]` placeholders if not yet provided).
+
+### Verification Results (2026-12-30)
+- `Project_2_Dense_Retrieval.ipynb` parses cleanly via `ConvertFrom-Json`: **84 cells total** (`35` code cells, `49` markdown cells).
+- **Zero code cells or saved outputs altered:** `24 / 35` code cells retain all `119` saved output items.
+- **Stale-value scan across `Cells [77]`–`[83]`:** `0` stale `NVIDIA L4` / old-run values remain (`0.5332` for `trec-covid trunc64` is identical in the new T4 saved output, Cell `[71]` out[3] row 23).
+- `Cell [83]` (`id: "sec7_contrib_md"`) added with `## 7.7 Team Contributions and AI Assistance` and clean `[TO COMPLETE]` placeholders for the team to fill in before submission.
+- `project_2_dense_retrieval.py` untouched (`2026-12-28`).
+- **No Colab re-run needed:** only markdown cells were modified.
