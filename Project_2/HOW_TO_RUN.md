@@ -89,7 +89,7 @@ git pull
 | CUDA out of memory | `Runtime -> Restart session`, then lower `ENCODE_BATCH_SIZE` (encoding) or `E6_BATCH_SIZE` (re-ranking) in Section 1.4. |
 | Google Drive is full | Delete `indexes/<model>/` of a model that is no longer the main one, or the `chunks` folders of finished collections. |
 
-**k-means training time.** Indexes already on Drive are loaded with the time measured when they were built. To see the time of the faster version, delete the `ivf_nlist*` files in `indexes/<model>/fiqa` and `indexes/<model>/trec-covid`, then run pass 2.
+**k-means training time.** Indexes already on Drive are loaded with the time measured when they were built. To measure it again, delete the `ivf_nlist*` files in `indexes/<model>/fiqa` and `indexes/<model>/trec-covid`, then run pass 2.
 
 ## 8. Files on Google Drive
 

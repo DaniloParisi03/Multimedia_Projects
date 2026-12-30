@@ -17,8 +17,9 @@ Single cumulative log collecting every proposed and applied edit to `Project_2_D
 | --- | --- | --- | --- | --- |
 | 1 | 2026-12-28 | Remove `cfg: Config = config` from all 12 functions | `[Robustness]` `[Style]` | Superseded by Phase 1C (E7 needs `cfg: Config | None = None` on 5 multi-model functions) |
 | **Phase 1 — COMPLETE (3.1–3.13)** | 2026-12-28 | **All Core Fixes, Colab cleanup, `Config` path helpers, `IVF_SINGLE_MATMUL = False`, `cfg` cleanup, 12+ helpers, C7 test tightening, config-fingerprinted `.trec`/`.csv` caches (21 code cells; 0 markdown edits)** | `[Bug]` `[Spec]` `[Hardcoded]` `[Robustness]` `[Style]` | **Applied (2026-12-28)** |
-| **Phase 2** | 2026-12-28 | **Add Extensions E5 (Hybrid), E6 (Cross-Encoder Re-Ranking) & E7 (3 Encoders + Compression)** | `[Spec]` `[Style]` | Written 2026-12-29 (see *Phase 2 — What Was Implemented*); **to be run on Colab** |
-| **2.0** | 2026-12-29 | **Faster k-means update, `float32` query cache check, markdown in Project 1 style** | `[Robustness]` `[Style]` | Written; **to be run on Colab** |
+| **Phase 2** | 2026-12-28 | **Add Extensions E5 (Hybrid), E6 (Cross-Encoder Re-Ranking) & E7 (3 Encoders + Compression)** | `[Spec]` `[Style]` | Written 2026-12-29 (see *Phase 2 — What Was Implemented*); **run on Colab 2026-12-30** |
+| **2.0** | 2026-12-29 | **Faster k-means update, `float32` query cache check, markdown in Project 1 style** | `[Robustness]` `[Style]` | **Run on Colab 2026-12-30** (k-means gain on Colab is small, see the note in *Core changes*) |
+| **2.1** | 2026-12-30 | **Main model changed to `BAAI/bge-small-en-v1.5` (choice of E7); Section 7 Report written from the saved outputs** | `[Spec]` | Written; fields marked `[TO COMPLETE]` are for the team |
 
 ---
 
@@ -294,7 +295,8 @@ E7_TRUNCATION_DIMS: tuple[int, ...] = (64, 128, 256)
 ### Core changes
 1. **k-means update (`_update_spherical_centroids`, Sec. 3.3)** `[Robustness]`
    - **Problem:** `np.add.at(sums, assign, train_vecs)` adds `float32` values into a `float64` array. With mixed dtypes NumPy leaves its fast path, so the update took most of the training time.
-   - **Fix:** the vectors are converted to `float64` first. On random data of the size of FiQA (57,638 x 384, 1024 cells, 3 iterations) the time went from 9.5 s to 1.4 s, with identical centroids and objectives.
+   - **Fix:** the vectors are converted to `float64` first. On random data of the size of FiQA (57,638 x 384, 1024 cells, 3 iterations) the time went from 9.5 s to 1.4 s on a Windows PC, with identical centroids and objectives.
+   - **On Colab the gain is small:** with 4096 cells on TREC-COVID, training took 268.8 s before (`e5-small-v2`) and 248.8 s after (`bge-small-en-v1.5`); with 256 and 1024 cells the times are about the same or slightly higher. Most of the time is the matrix product of the assignment step. FAISS needs 108.3 s because its IVF training runs 10 iterations, while the specification asks for 20.
 2. **Query embeddings (`encode_and_cache_queries`, Sec. 3.2)** `[Robustness]`
    - **Problem:** queries are now encoded in `float32`, but embeddings saved on Drive by an older version in `float16` autocast were still accepted, and the runs made from them too.
    - **Fix:** the statistics file stores `"precision": "fp32"`; files without it are encoded again. The metadata of every dense run and of the ANN latency table also contains the fingerprint of the query matrix, so the old runs and latencies are produced again once.
@@ -311,7 +313,7 @@ E7_TRUNCATION_DIMS: tuple[int, ...] = (64, 128, 256)
 ### Differences from the plan (2A-2F)
 - **Order:** E7 comes first because it chooses the encoder (best `nDCG@10` on `beir/fiqa/dev`) used by E5 and E6. If it is not `MODEL_NAME`, Sec. 5.4 prints a note: Sec. 4.2 of the specification asks for one main model in the core and in the extensions.
 - **E5:** documents with BM25 score 0 are removed before the fusion, because they contain no query term and RRF would reward them for their rank.
-- **E6:** BM25 alone is also a candidate first stage. The CPU latency is measured on `E6_LATENCY_QUERIES = 20` queries per collection, because all the 648 FiQA queries would take hours on one thread (deviation from Sec. 7.4, to be written in the report). It is saved after every collection.
+- **E6:** BM25 alone is also a candidate first stage. The CPU latency is measured on `E6_LATENCY_QUERIES = 20` queries per collection, because all the 648 FiQA queries would take hours on one thread (deviation from Sec. 7.4, stated in the report). It is saved after every collection.
 - **E7:** compressed vectors are decoded to `float32` and searched with `batch_exact_search`, so C2 is reused and the loss comes only from the compression.
 
 ---
